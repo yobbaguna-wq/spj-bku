@@ -157,11 +157,11 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 <header class="band"><div class="wrap">
   <div class="top">
     <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div></div></div>
-    <div class="mon"><label for="monSel" style="color:#fff">Bulan</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Bulan baru</button></div>
+    <div class="mon"><label for="monSel" style="color:#fff">Periode</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
     <div class="row"><div class="f"><label for="monIn">Bulan</label><input type="month" id="monIn"></div>
-    <label class="chk" style="margin-top:18px"><input type="checkbox" id="monCarry" checked> Bawa saldo akhir bulan terpilih sebagai Sisa GU</label>
+    <div class="f"><label for="monTgl">Tanggal saldo awal</label><input type="date" id="monTgl"></div><label class="chk" style="margin-top:18px"><input type="checkbox" id="monGu1"> Periode GU1 (tutup buku tengah bulan)</label><label class="chk" style="margin-top:18px"><input type="checkbox" id="monCarry" checked> Bawa saldo akhir periode terpilih sebagai Sisa GU</label>
     <button class="btn p" id="monMake" type="button" style="margin-top:18px">Buat</button></div>
   </div>
   <div class="figs" id="figs"></div>
@@ -338,8 +338,8 @@ const fmt=n=>n?Number(n).toLocaleString('id-ID',{maximumFractionDigits:2}):'';
 const rp=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID',{maximumFractionDigits:2});
 const parseNum=s=>{s=String(s||'').replace(/\s|Rp/gi,'');if(!s)return 0;const v=s.split('+').reduce((a,p)=>a+(Number(p.replace(/\./g,'').replace(',','.'))||0),0);return Math.round(v*100)/100};
 const tglID=iso=>iso?iso.split('-').reverse().join('/'):'';
-const blnCase=b=>{const s=blnLabel(b).toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
-const blnLabel=b=>b?new Date(b+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'}).toUpperCase():'';
+const blnCase=b=>{const s=blnLabel(b.slice(0,7)).toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)+(b.length>7?' (GU'+b.slice(8)+')':'')};
+const blnLabel=b=>b?new Date(b.slice(0,7)+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'}).toUpperCase()+(b.length>7?' (GU'+b.slice(8)+')':''):'';
 const isBel=s=>s!=='KAS'&&s!=='PAJAK';
 const uid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -525,7 +525,7 @@ async function save(sheets,name){return saveFile(name,new Blob([XL.book(sheets)]
 async function saveFile(name,blob){
   if(!downloads){toast('Unduhan tidak tersedia.');return}
   try{await downloads.save({filename:name,data:blob});return true}catch(e){if(e?.code==='declined')return false;if(e?.code==='host_unavailable')toast('Aplikasi ini tidak bisa menyimpan file — buka di browser/komputer.');else toast('Gagal mengunduh: '+(e?.message||e?.code||''))}}
-const fn=t=>`${t}_${blnLabel(cur).replace(' ','_')}.xlsx`;
+const fn=t=>`${t}_${blnLabel(cur).replace(/[ ()]+/g,'_').replace(/_$/,'')}.xlsx`;
 $('#pjXlsx').addEventListener('click',()=>save([pajakSheet()],fn('Laporan_Pajak')));
 $('#rkXlsx').addEventListener('click',()=>save([bkuSheet()],fn('BKU')));
 $('#inXlsx').addEventListener('click',()=>save([bkuSheet()],fn('BKU')));
@@ -535,9 +535,11 @@ $('#pjCopy').addEventListener('click',async()=>{const P=pajakRows(),t=[['NO','JE
 
 /* ---------- bulan ---------- */
 $('#monSel').addEventListener('change',e=>{if(months[e.target.value]){cur=e.target.value;try{localStorage.setItem('bku-cur',cur)}catch{}resetForm(false);renderAll()}});
-$('#monNew').addEventListener('click',()=>{const p=$('#monPanel');p.hidden=!p.hidden;if(!p.hidden){const d=cur?new Date(cur+'-01T00:00:00'):new Date();d.setMonth(d.getMonth()+(cur?1:0));$('#monIn').value=d.toISOString().slice(0,7);$('#monCarry').parentElement.hidden=!cur}});
-$('#monMake').addEventListener('click',()=>{const b=$('#monIn').value;if(!b)return;if(months[b]){toast('Bulan itu sudah ada.');return}
-  const rows=[];if(cur&&$('#monCarry').checked){const c=compute(rowsCur()),t=b+'-01';
+$('#monNew').addEventListener('click',()=>{const p=$('#monPanel');p.hidden=!p.hidden;if(!p.hidden){const d=cur?new Date(cur.slice(0,7)+'-15T00:00:00'):new Date();d.setMonth(d.getMonth()+(cur?1:0));$('#monIn').value=d.toISOString().slice(0,7);$('#monGu1').checked=false;$('#monTgl').value=$('#monIn').value+'-01';$('#monCarry').parentElement.hidden=!cur}});
+$('#monIn').addEventListener('change',()=>{if($('#monIn').value)$('#monTgl').value=$('#monIn').value+'-01'});
+$('#monGu1').addEventListener('change',()=>{if($('#monGu1').checked&&cur){$('#monIn').value=cur.slice(0,7);$('#monTgl').value=today().startsWith(cur.slice(0,7))?today():cur.slice(0,7)+'-15'}});
+$('#monMake').addEventListener('click',()=>{const m=$('#monIn').value;if(!m)return;let b=m;if($('#monGu1').checked){let i=1;while(months[m+'-'+i])i++;b=m+'-'+i}if(months[b]){toast('Periode itu sudah ada.');return}
+  const rows=[];if(cur&&$('#monCarry').checked){const c=compute(rowsCur()),t=$('#monTgl').value||m+'-01';
     rows.push({id:uid(),sub:'KAS',rek:'Sisa GU',tgl:t,uraian:'SALDO TUNAI',nama:'',tb:'TUNAI',masuk:c.tunai,keluar:0,efaktur:'',ebilling:''});
     rows.push({id:uid(),sub:'KAS',rek:'Sisa GU',tgl:t,uraian:'SALDO GIRO',nama:'',tb:'BANK',masuk:c.giro,keluar:0,efaktur:'',ebilling:''})}
   months[b]={bulan:b,rows};cur=b;saveMonth(b);$('#monPanel').hidden=true;$('#fTgl').value=b+'-01';toast(blnCase(b)+' dibuat.');renderAll()});
@@ -605,7 +607,7 @@ const SAT=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembi
 function tbl(n){n=Math.floor(Math.abs(n));if(n<12)return SAT[n];if(n<20)return tbl(n-10)+' belas';if(n<100)return tbl(n/10)+' puluh'+(n%10?' '+tbl(n%10):'');if(n<200)return 'seratus'+(n%100?' '+tbl(n%100):'');if(n<1e3)return tbl(n/100)+' ratus'+(n%100?' '+tbl(n%100):'');if(n<2e3)return 'seribu'+(n%1e3?' '+tbl(n%1e3):'');if(n<1e6)return tbl(n/1e3)+' ribu'+(n%1e3?' '+tbl(n%1e3):'');if(n<1e9)return tbl(n/1e6)+' juta'+(n%1e6?' '+tbl(n%1e6):'');return tbl(n/1e9)+' miliar'+(n%1e9?' '+tbl(n%1e9):'')}
 const KERTAS=[100000,50000,20000,10000,5000,2000,1000],LOGAM=[1000,500,200,100,50,25];
 const tglPanjang=iso=>new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-const lastDay=b=>{const[y,m]=b.split('-').map(Number);return b+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
+const lastDay=b=>{b=b.slice(0,7);const[y,m]=b.split('-').map(Number);return b+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
 const BPDEF={pemeriksa:{nama:'',nip:'',jabatan:''},bendahara:{nama:'',nip:'',jabatan:''},kota:'',bank:'Saldo Bank',riwayat:[]};
 const bpS=()=>{const s=master?.bp40||{};return{...BPDEF,...s,pemeriksa:{...BPDEF.pemeriksa,...s.pemeriksa},bendahara:{...BPDEF.bendahara,...s.bendahara},riwayat:s.riwayat||[]}};
 function bpCalc(){const c=compute(rowsCur()),b=months[cur]?.bp40||{},S=bpS(),tgl=b.tgl||lastDay(cur);
@@ -704,8 +706,19 @@ $('#bkLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   try{d=JSON.parse(await f.text())}catch{toast('File bukan backup yang valid.');return}
   if(!d||d.app!=='spj-bku'||!d.master||typeof d.months!=='object'){toast('File ini bukan backup aplikasi SPJ BKU.');return}
   bkPending=d;const ks=Object.keys(d.months).sort(),n=ks.reduce((a,k)=>a+(d.months[k].rows||[]).length,0);
-  $('#bkAsk').innerHTML=`<div class="note" style="margin-top:10px">File backup tanggal <b>${esc(new Date(d.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}</b> berisi ${ks.length} bulan (${esc(ks.map(blnCase).join(', '))}), ${n} baris BKU. <b>Seluruh data di aplikasi ini akan diganti.</b><div class="row" style="margin-top:8px"><button class="btn p s" id="bkYes" type="button">Ganti data</button><button class="btn s" id="bkNo" type="button">Batal</button></div></div>`});
+  $('#bkAsk').innerHTML=`<div class="note" style="margin-top:10px">File backup tanggal <b>${esc(new Date(d.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}</b> berisi ${ks.length} bulan (${esc(ks.map(blnCase).join(', '))}), ${n} baris BKU. ${d.keterangan?'<br>'+esc(d.keterangan)+'.':''}<br><b>Gabungkan</b> menambahkan periode yang belum ada dan melengkapi data source, tanpa mengubah periode yang sudah ada. <b>Ganti semua</b> menghapus data di aplikasi ini lalu memakai isi file.<div class="row" style="margin-top:8px"><button class="btn p s" id="bkMerge" type="button">Gabungkan</button><button class="btn s x" id="bkYes" type="button">Ganti semua</button><button class="btn s" id="bkNo" type="button">Batal</button></div></div>`});
 $('#bkAsk').addEventListener('click',e=>{if(e.target.id==='bkNo'){bkPending=null;$('#bkAsk').innerHTML='';return}
+  if(e.target.id==='bkMerge'&&bkPending){const d=bkPending;bkPending=null;const add=[],skip=[];
+    if(!master)master={unit:'',tb:DEF_TB,subs:[],pelaksana:[]};master.subs=master.subs||[];master.pelaksana=master.pelaksana||[];
+    const M=d.master||{};if(!master.unit&&M.unit)master.unit=M.unit;
+    for(const s of M.subs||[]){let t=master.subs.find(x=>x.nama===s.nama);if(!t){t={nama:s.nama,reks:[]};const k=master.subs.findIndex(x=>!isBel(x.nama));if(isBel(s.nama)&&k>=0)master.subs.splice(k,0,t);else master.subs.push(t)}for(const r of s.reks||[])if(!t.reks.includes(r))t.reks.push(r)}
+    for(const p of M.pelaksana||[]){const t=master.pelaksana.find(x=>x.nama===p.nama);if(!t)master.pelaksana.push({...p});else if(!t.npwp&&p.npwp)t.npwp=p.npwp}
+    if(!master.bp40&&M.bp40)master.bp40=structuredClone(M.bp40);
+    for(const[k,m]of Object.entries(d.months).sort()){if(months[k]){skip.push(k);continue}const mm=structuredClone(m);mm.rows=linkParents(linkPairs(mm.rows||[]));months[k]=mm;add.push(k)}
+    if(d.resetRiwayat&&add.length&&master.bp40)master.bp40.riwayat=[];
+    saveMaster();add.forEach(saveMonth);cur=Object.keys(months).sort().pop()||null;fillSelects();renderAll();
+    $('#bkAsk').innerHTML='<div class="note" style="margin-top:10px">'+(add.length?'Ditambahkan '+add.length+' periode: '+esc(add.map(blnCase).join(', '))+'.':'Tidak ada periode baru.')+(skip.length?' Dilewati karena sudah ada: '+esc(skip.map(blnCase).join(', '))+'.':'')+(d.resetRiwayat&&add.length?' Akumulasi manual BP 40 dikosongkan karena periode lama kini tersimpan di aplikasi.':'')+'</div>';
+    toast('Data digabungkan.');return}
   if(e.target.id!=='bkYes'||!bkPending)return;const d=bkPending;bkPending=null;
   const old=Object.keys(months);master=structuredClone(d.master);master.subs=master.subs||[];master.pelaksana=master.pelaksana||[];
   months={};for(const[k,m]of Object.entries(d.months)){const mm=structuredClone(m);mm.rows=linkParents(linkPairs(mm.rows||[]));months[k]=mm}
@@ -760,7 +773,7 @@ renderAll();
 (async()=>{
   try{downloads=await window.claude?.use?.('downloads')}catch{}
   try{sampleFn=await window.claude?.use?.('sample')}catch{sampleFn=null}
-  if(!sampleFn)$('#aiBtn').textContent='Isi otomatis';
+  if(!sampleFn){$('#aiBtn').textContent='Isi otomatis';$('#fUraian').placeholder='Boleh tulis kata kunci dulu, lalu tekan Isi otomatis'}
   ['pjXlsx','rkXlsx','rkAll','bpXlsx','inXlsx','bkSave'].forEach(i=>$('#'+i).hidden=!downloads);
   try{db=await window.claude?.use?.('db')}catch{db=null}
   if(!db){status('Penyimpanan di perangkat ini tidak tersedia (mode penyamaran?) — data tidak akan tersimpan.');master={unit:'',tb:DEF_TB,subs:[{nama:'KAS',reks:['Pengisian GU','Tarik Tunai','Sisa GU']},{nama:'PAJAK',reks:['PPN','PPh 21','PPh 22','PPh 23']}],pelaksana:[]};fillSelects();renderAll();return}
@@ -774,7 +787,7 @@ renderAll();
     if(Object.keys(months).length&&$('#status').textContent.startsWith('Selamat datang'))status('');
     if(!cur||!months[cur]){let pref=null;try{pref=localStorage.getItem('bku-cur')}catch{}cur=months[pref]?pref:Object.keys(months).sort().pop()||null}
     if(!Object.keys(months).length&&!(master&&master.pelaksana&&master.pelaksana.length))status('Selamat datang! Data masih kosong. Buka tab Data Source → Pulihkan dari file backup untuk memasukkan data dari versi online, atau mulai dengan + Bulan baru.');
-    if(cur&&!editId&&$('#fTgl').value===today()&&!today().startsWith(cur))$('#fTgl').value=cur+'-01';
+    if(cur&&!editId&&$('#fTgl').value===today()&&!today().startsWith(cur.slice(0,7)))$('#fTgl').value=cur.slice(0,7)+'-01';
     renderAll()},e=>{clearTimeout(tm);status('BKU tidak bisa dimuat ('+e.code+').')});
 })();
 }
