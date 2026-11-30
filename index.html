@@ -730,13 +730,15 @@ $('#bkAsk').addEventListener('click',e=>{if(e.target.id==='bkNo'){bkPending=null
   if(e.target.id==='bkMerge'&&bkPending){const d=bkPending;bkPending=null;const add=[],skip=[];
     if(!master)master={unit:'',tb:DEF_TB,subs:[],pelaksana:[]};master.subs=master.subs||[];master.pelaksana=master.pelaksana||[];
     const M=d.master||{};if(!master.unit&&M.unit)master.unit=M.unit;
-    for(const s of M.subs||[]){let t=master.subs.find(x=>x.nama===s.nama);if(!t){t={nama:s.nama,reks:[]};const k=master.subs.findIndex(x=>!isBel(x.nama));if(isBel(s.nama)&&k>=0)master.subs.splice(k,0,t);else master.subs.push(t)}for(const r of s.reks||[])if(!t.reks.includes(r))t.reks.push(r)}
+    if(M.subAlias)master.subAlias={...(master.subAlias||{}),...M.subAlias};
+    for(const s of M.subs||[]){if(master.subAlias&&master.subAlias[s.nama])continue;let t=master.subs.find(x=>x.nama===s.nama);if(!t){t={nama:s.nama,reks:[]};const k=master.subs.findIndex(x=>!isBel(x.nama));if(isBel(s.nama)&&k>=0)master.subs.splice(k,0,t);else master.subs.push(t)}for(const r of s.reks||[])if(!t.reks.includes(r))t.reks.push(r)}
     for(const p of M.pelaksana||[]){const t=master.pelaksana.find(x=>x.nama===p.nama);if(!t)master.pelaksana.push({...p});else if(!t.npwp&&p.npwp)t.npwp=p.npwp}
-    if(!master.bp40&&M.bp40)master.bp40=structuredClone(M.bp40);if(!master.kodeNomor&&M.kodeNomor)master.kodeNomor=M.kodeNomor;for(const a of M.anggaran||[])if(!(master.anggaran||[]).some(b=>b.tahun===a.tahun&&b.sub===a.sub&&b.rek===a.rek))(master.anggaran=master.anggaran||[]).push({...a});
+    if(!master.bp40&&M.bp40)master.bp40=structuredClone(M.bp40);if(!master.kodeNomor&&M.kodeNomor)master.kodeNomor=M.kodeNomor;let nAg=0;for(const a of M.anggaran||[])if(!(master.anggaran||[]).some(b=>b.tahun===a.tahun&&AK(b.sub,b.rek)===AK(a.sub,a.rek))){(master.anggaran=master.anggaran||[]).push({...a});nAg++}
+    if(master.subAlias){for(const s of master.subs.filter(x=>master.subAlias[x.nama])){const t=master.subs.find(x=>x.nama===master.subAlias[s.nama]);if(t)for(const r of s.reks)if(!t.reks.includes(r))t.reks.push(r)}master.subs=master.subs.filter(x=>!master.subAlias[x.nama])}
     for(const[k,m]of Object.entries(d.months).sort()){if(months[k]){skip.push(k);continue}const mm=structuredClone(m);mm.rows=linkParents(linkPairs(mm.rows||[]));months[k]=mm;add.push(k)}
     if(d.resetRiwayat&&add.length&&master.bp40)master.bp40.riwayat=[];
     saveMaster();add.forEach(saveMonth);cur=Object.keys(months).sort().pop()||null;fillSelects();renderAll();
-    $('#bkAsk').innerHTML='<div class="note" style="margin-top:10px">'+(add.length?'Ditambahkan '+add.length+' periode: '+esc(add.map(blnCase).join(', '))+'.':'Tidak ada periode baru.')+(skip.length?' Dilewati karena sudah ada: '+esc(skip.map(blnCase).join(', '))+'.':'')+(d.resetRiwayat&&add.length?' Akumulasi manual BP 40 dikosongkan karena periode lama kini tersimpan di aplikasi.':'')+'</div>';
+    $('#bkAsk').innerHTML='<div class="note" style="margin-top:10px">'+(add.length?'Ditambahkan '+add.length+' periode: '+esc(add.map(blnCase).join(', '))+'.':'Tidak ada periode baru.')+(skip.length?' Dilewati karena sudah ada: '+esc(skip.map(blnCase).join(', '))+'.':'')+(d.resetRiwayat&&add.length?' Akumulasi manual BP 40 dikosongkan karena periode lama kini tersimpan di aplikasi.':'')+(nAg?' Pagu anggaran ditambahkan untuk '+nAg+' rekening.':'')+'</div>';
     toast('Data digabungkan.');return}
   if(e.target.id!=='bkYes'||!bkPending)return;const d=bkPending;bkPending=null;
   const old=Object.keys(months);master=structuredClone(d.master);master.subs=master.subs||[];master.pelaksana=master.pelaksana||[];
@@ -785,9 +787,11 @@ Balas hanya dengan teks uraiannya, satu baris.`;
 $('#aiStop').addEventListener('click',()=>aiCtl?.abort());
 
 /* ---------- anggaran ---------- */
-const AK=(a,b)=>a+'\u0001'+b;
+const canon=x=>(master&&master.subAlias&&master.subAlias[x])||x;
+const rc=r=>String(r||'').trim().split(/\s+/)[0];
+const AK=(a,b)=>canon(a)+'\u0001'+rc(b);
 const thn=()=>(cur||today()).slice(0,4);
-function paguMap(y){const m=new Map();for(const a of (master?.anggaran||[]))if(a.tahun===y)m.set(AK(a.sub,a.rek),a.pagu||0);return m}
+function paguMap(y){const m=new Map();for(const a of (master?.anggaran||[]))if(a.tahun===y)m.set(AK(a.sub,a.rek),(m.get(AK(a.sub,a.rek))||0)+(a.pagu||0));return m}
 function realisasi(y,upto){const per=new Map(),sd=new Map();
   for(const k of Object.keys(months)){if(!k.startsWith(y)||(upto&&k>upto))continue;for(const r of months[k].rows||[])if(isBel(r.sub)&&r.keluar){const key=AK(r.sub,r.rek);sd.set(key,(sd.get(key)||0)+r.keluar);if(k===upto)per.set(key,(per.get(key)||0)+r.keluar)}}
   return{per,sd}}
@@ -797,8 +801,10 @@ function hintSisa(){const sub=$('#fSub').value,rek=$('#fRek').value,el=$('#sisaH
   const tambah=editId?0:(isPD(rek)?[...document.querySelectorAll('.pdv')].reduce((a,x)=>a+parseNum(x.value),0):parseNum($('#fKeluar').value));
   const after=i.sisa-tambah;el.innerHTML=`Sisa anggaran ${thn()}: <b class="${i.sisa<0?'neg':''}">${esc(rp(i.sisa))}</b> dari pagu ${esc(rp(i.pagu))}`+(tambah?` · setelah transaksi ini <b class="${after<0?'neg':''}">${esc(rp(after))}</b>`:'')+(after<0?' <span class="neg">— melebihi pagu</span>':'')}
 function agRows(){const y=thn(),P=paguMap(y),{per,sd}=realisasi(y,cur),seen=new Set(),out=[];
-  for(const s of master?.subs||[]){if(!isBel(s.nama))continue;for(const r of s.reks){const k=AK(s.nama,r);if(seen.has(k))continue;seen.add(k);out.push({sub:s.nama,rek:r,k})}}
-  for(const k of sd.keys())if(!seen.has(k)){seen.add(k);const[a,b]=k.split('\u0001');out.push({sub:a,rek:b,k})}
+  const add=(sub,rek)=>{const k=AK(sub,rek);if(seen.has(k))return;seen.add(k);out.push({sub:canon(sub),rek,k})};
+  for(const s of master?.subs||[]){if(!isBel(s.nama)||canon(s.nama)!==s.nama)continue;for(const r of s.reks)add(s.nama,r)}
+  for(const a of master?.anggaran||[])if(a.tahun===y)add(a.sub,a.rek);
+  for(const k of Object.keys(months))if(k.startsWith(y))for(const r of months[k].rows||[])if(isBel(r.sub)&&r.keluar)add(r.sub,r.rek);
   return out.map(x=>({...x,pagu:P.get(x.k),per:per.get(x.k)||0,sd:sd.get(x.k)||0}))}
 function renderAnggaran(){if(!master)return;const y=thn(),q=$('#agQ').value.trim().toLowerCase(),all=$('#agAll').checked;
   $('#agTitle').textContent=`Anggaran ${y} — realisasi s/d ${blnCase(cur||today().slice(0,7))}`;
@@ -811,7 +817,7 @@ function renderAnggaran(){if(!master)return;const y=thn(),q=$('#agQ').value.trim
     G.map(x=>{const sisa=(x.pagu||0)-x.sd,pct=x.pagu?Math.min(100,x.sd/x.pagu*100):0;return`<div class="ag" data-sub="${esc(x.sub)}" data-rek="${esc(x.rek)}"><span>${esc(x.rek)}</span><input class="n agp" inputmode="decimal" value="${x.pagu!=null?esc(fmt(x.pagu)):''}" placeholder="Isi pagu" aria-label="Pagu ${esc(x.rek)}"><span class="r" data-l="Periode ini">${esc(fmt(x.per)||'0')}</span><span class="r" data-l="S/d periode">${esc(fmt(x.sd)||'0')}</span><span class="r ${x.pagu!=null&&sisa<0?'neg':''}" data-l="Sisa">${x.pagu!=null?esc(fmt(sisa)||'0'):'–'}</span><div class="bar2"><i class="${sisa<0?'over':''}" style="width:${x.pagu?Math.max(pct,x.sd?1:0).toFixed(1):0}%"></i></div></div>`}).join('')}).join('')
     :`<p class="empty">${all?'Tidak ada rekening.':'Belum ada pagu. Centang "Tampilkan rekening tanpa pagu" untuk mulai mengisi.'}</p>`}
 $('#agList').addEventListener('change',e=>{if(!e.target.matches('.agp'))return;const row=e.target.closest('.ag'),sub=row.dataset.sub,rek=row.dataset.rek,y=thn(),raw=e.target.value.trim(),v=parseNum(raw);
-  master.anggaran=(master.anggaran||[]).filter(a=>!(a.tahun===y&&a.sub===sub&&a.rek===rek));if(raw!=='')master.anggaran.push({tahun:y,sub,rek,pagu:v});saveMaster();renderAnggaran();toast('Pagu disimpan.')});
+  master.anggaran=(master.anggaran||[]).filter(a=>!(a.tahun===y&&AK(a.sub,a.rek)===AK(sub,rek)));if(raw!=='')master.anggaran.push({tahun:y,sub:canon(sub),rek,pagu:v});saveMaster();renderAnggaran();toast('Pagu disimpan.')});
 ['agQ','agAll'].forEach(i=>$('#'+i).addEventListener('input',renderAnggaran));
 $('#agXlsx').addEventListener('click',()=>{const y=thn(),A=agRows().filter(x=>x.pagu!=null||x.sd);
   const rows=[[{v:'REALISASI ANGGARAN TAHUN '+y+' S/D '+blnLabel(cur),s:1}],[{v:master?.unit||'',s:2}],[],['NO','AKTIVITAS & SUB KEGIATAN','REKENING','PAGU','REALISASI PERIODE INI','REALISASI S/D PERIODE INI','SISA','SERAPAN %'].map(v=>({v,s:3}))];
