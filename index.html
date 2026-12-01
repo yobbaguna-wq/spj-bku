@@ -47,6 +47,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num-big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
 .wrap{max-width:1240px;margin:0 auto}
+main .wrap,nav .wrap{max-width:1760px}header .wrap{max-width:1760px}
 .band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
 header{background:var(--band);color:#fff}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
@@ -99,7 +100,8 @@ tr.kas td{background:var(--mist)}
 tr.pj td:nth-child(4){color:var(--mut)}
 tr.ed td{outline:2px solid var(--g);outline-offset:-2px}
 .sub{font-size:12px;color:var(--mut);display:block}
-.ur{max-width:340px}
+#tblBku .ur{min-width:300px;max-width:560px}#tblBku td:nth-child(3){min-width:240px;max-width:380px}#tblBku td:nth-child(4){min-width:150px}
+.ur{max-width:420px}
 .act{white-space:nowrap}
 .act button{min-width:36px}
 .tot td{font-weight:600;border-top:2px solid var(--ink)}
@@ -167,7 +169,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.20</div></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.21</div></div></div>
     <div class="mon"><label for="monSel" style="color:#fff">Periode</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
@@ -316,7 +318,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 </div></div>
 </main>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.20 (1 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.21 (1 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
