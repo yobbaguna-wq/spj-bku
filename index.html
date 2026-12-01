@@ -164,7 +164,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.18</div></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.19</div></div></div>
     <div class="mon"><label for="monSel" style="color:#fff">Periode</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
@@ -306,7 +306,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 </div></div>
 </main>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.18 (1 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.19 (1 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -757,7 +757,11 @@ function contohUraian(sub,rek){const all=Object.keys(months).sort().reverse().fl
   const pick=[],seen=new Set(),add=r=>{const u=r.uraian.trim().replace(/\s+/g,' ');if(!seen.has(u)&&pick.length<12){seen.add(u);pick.push(u.slice(0,230))}};
   all.filter(r=>r.rek===rek).forEach(add);all.filter(r=>r.sub===sub).forEach(add);all.filter(r=>isBel(r.sub)).forEach(add);return pick}
 function templateUraian(sub,rek,nama){if(sub==='KAS')return rek==='Sisa GU'?'SALDO TUNAI':rek;if(sub==='PAJAK')return'Pungutan '+rek+' ';
-  const ex=contohUraian(sub,rek);const same=Object.values(months).flatMap(m=>m.rows).find(r=>r.rek===rek&&r.uraian);if(same)return same.uraian;
+  const STOP=new Set(['BELANJA','PEMELIHARAAN','ALAT','JASA','DAN','UNTUK','KEGIATAN','KANTOR','LAINNYA','BAHAN','SESUAI','BIAYA','LAINNYA','RUMAH','TANGGA']);
+  const kata=t=>String(t).toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+  const kunci=new Set(kata(rek.replace(/^[\d.]+\s*/,'')));
+  let best=null,bs=-1;for(const k of Object.keys(months).sort().reverse())for(const r of [...(months[k].rows||[])].reverse()){if(rc(r.rek)!==rc(rek)||!r.uraian||!isBel(r.sub))continue;const sc=kata(r.uraian).filter(w=>kunci.has(w)).length;if(sc>bs){bs=sc;best=r.uraian}}
+  if(best)return best.replace(/sesuai\s+SP[-\s]*[\w./-]*\d[\w./-]*/i,'sesuai SP.').replace(/\s+/g,' ').trim();
   const nm=rek.replace(/^[\d.]+\s*/,'').replace(/^Belanja\s*/i,'').replace(/^Alat\/Bahan untuk Kegiatan Kantor-\s*/i,'');
   return /\b(CV|PT)\b/i.test(nama)?'Biaya belanja '+nm.toLowerCase()+' sesuai SP.':'Belanja '+nm}
 $('#aiBtn').addEventListener('click',async()=>{const sub=$('#fSub').value,rek=$('#fRek').value,nama=$('#fNama').value.trim(),kw=$('#fUraian').value.trim();
