@@ -534,9 +534,11 @@ function pajakSheet(){const P=pajakRows(),m=$('#pjMode').value,j=$('#pjJenis').v
   rows.push([]);rows.push([{v:'REKAP PER JENIS',s:0}]);rows.push(['JENIS PAJAK','DIPUNGUT','DISETOR','BELUM DISETOR'].map(v=>({v,s:3})));
   const c=compute(rowsCur());for(const jj of pajakJenis()){const p=c.pj[jj]||{pungut:0,setor:0};rows.push([{v:jj,s:4},{v:p.pungut,s:5},{v:p.setor,s:5},{v:p.pungut-p.setor,s:5}])}
   return{name:'PAJAK',cols:[5,10,12,48,28,22,18,22,15],merges:['A1:I1','A2:I2',`A${e+1}:H${e+1}`],rows}}
+function uraianEkspor(r){const k=(master&&master.kodeNomor)||'PLSEW',pre=k+' - ';let u=String(r.uraian||'').trim();
+  if(!u.toUpperCase().startsWith(pre.toUpperCase()))u=pre+u;if(r.nama&&!u.toUpperCase().includes(('An. '+r.nama).toUpperCase()))u=u.replace(/\s+$/,'')+' An. '+r.nama;return u}
 function bkuSheet(){const c=compute(rowsCur()),S=XL.serial;
   const rows=[[{v:'BKU BULAN '+blnLabel(cur),s:1}],[{v:master?.unit||'',s:2}],[],['NO','AKTIVITAS & SUB KEGIATAN','REKENING','NOMOR','TANGGAL','URAIAN','ATAS NAMA','TUNAI / BANK','PENERIMAAN','PENGELUARAN','SALDO'].map(v=>({v,s:3}))];
-  c.list.forEach(r=>rows.push([{v:r.no,s:9},{v:r.sub,s:4},{v:r.rek,s:4},{v:nomorBukti(cur,r.nomor),s:9},{v:S(r.tgl),s:6},{v:r.uraian,s:4},{v:r.nama,s:4},{v:r.tb,s:9},{v:r.masuk||'',s:5},{v:r.keluar||'',s:5},{v:r.saldo,s:5}]));
+  c.list.forEach(r=>rows.push([{v:r.no,s:9},{v:r.sub,s:4},{v:r.rek,s:4},{v:nomorBukti(cur,r.nomor),s:9},{v:S(r.tgl),s:6},{v:uraianEkspor(r),s:4},{v:r.nama,s:4},{v:r.tb,s:9},{v:r.masuk||'',s:5},{v:r.keluar||'',s:5},{v:r.saldo,s:5}]));
   const e=rows.length;rows.push([{v:'JUMLAH',s:7},{s:7},{s:7},{s:7},{s:7},{s:7},{s:7},{s:7},{f:`SUM(I5:I${e})`,v:c.masuk,s:8},{f:`SUM(J5:J${e})`,v:c.keluar,s:8},{v:c.saldo,s:8}]);
   rows.push([]);for(const[l,v]of[['SALDO TUNAI',c.tunai],['SALDO GIRO',c.giro],['TOTAL BELANJA',c.bel],['GU BULAN INI',c.gu],['PAJAK BELUM DISETOR',c.sisaPj]])rows.push([null,{v:l,s:4},{v,s:5}]);
   return{name:'BKU',cols:[5,40,40,20,12,50,28,12,15,15,15],merges:['A1:K1','A2:K2',`A${e+1}:H${e+1}`],rows}}
