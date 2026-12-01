@@ -119,6 +119,7 @@ tr.ed td{outline:2px solid var(--g);outline-offset:-2px}
 .aghd{font-size:12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
 .agsub{margin-top:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
 .neg{color:var(--red)}
+.sisa{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--mist);font-size:14px;line-height:1.45}.sisa b{white-space:nowrap}.sisa.over{background:color-mix(in srgb,var(--red) 12%,transparent)}
 @media(max-width:700px){.ag{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ag>:first-child{grid-column:1/-1}.aghd{display:none}.ag .r::before{content:attr(data-l);float:left;color:var(--mut);font-size:12px}}
 .pel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .pel input{min-height:36px;padding:5px 8px;font-size:14px}
@@ -183,7 +184,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
     <h2 id="formTitle">Transaksi baru</h2>
     <form id="frm" class="form" autocomplete="off">
       <div class="f w2"><label for="fSub">Aktivitas &amp; sub kegiatan</label><select id="fSub" required></select></div>
-      <div class="f w2"><label for="fRek">Rekening</label><select id="fRek" required></select><div class="hint" id="sisaHint"></div></div>
+      <div class="f w2"><label for="fRek">Rekening</label><select id="fRek" required></select></div>
       <div class="f"><label for="fTgl">Tanggal</label><input type="date" id="fTgl" required></div>
       <div class="f"><label for="fTb">Tunai / Bank</label><select id="fTb"></select></div>
       <div class="f w2" id="namaBox"><label for="fNama">Atas nama</label><input id="fNama" list="dlNama" placeholder="Ketik untuk mencari pegawai / CV"><div class="hint" id="npwpHint"></div></div>
@@ -192,9 +193,10 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
         <b>Pelaksana perjalanan dinas</b> <span class="hint">— uraian di atas dipakai untuk semua nama; tekan Enter di kolom nominal untuk menambah baris</span>
         <div id="pdRows" style="display:grid;gap:8px;margin-top:10px"></div>
         <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn s" id="pdAdd" type="button">+ Tambah nama</button><span>Total <b id="pdTot">Rp 0</b></span></div>
+        <div class="sisa" id="sisaHint2" hidden></div>
       </div>
       <div class="f w2" id="masukBox"><label for="fMasuk" id="lMasuk">Penerimaan (Rp)</label><input id="fMasuk" class="n" inputmode="decimal" placeholder="0"></div>
-      <div class="f w2" id="keluarBox"><label for="fKeluar">Pengeluaran (Rp)</label><input id="fKeluar" class="n" inputmode="decimal" placeholder="0"><div class="hint">Boleh ditulis 300000+239250</div></div>
+      <div class="f w2" id="keluarBox"><label for="fKeluar">Pengeluaran (Rp)</label><input id="fKeluar" class="n" inputmode="decimal" placeholder="0"><div class="hint">Boleh ditulis 300000+239250</div><div class="sisa" id="sisaHint" hidden></div></div>
       <div class="f w4 hint" id="pjNote" hidden>Pajak: cukup input pungutan. Baris setor dengan nominal, tanggal dan uraian yang sama dibuat dan diperbarui otomatis, sehingga saldo giro tetap sesuai.</div>
       <div class="f w2" id="efBox" hidden><label for="fEf">E-Faktur</label><input id="fEf"></div>
       <div class="f w2" id="ebBox" hidden><label for="fEb">E-Billing / NTPN</label><input id="fEb"></div>
@@ -798,10 +800,10 @@ function realisasi(y,upto){const per=new Map(),sd=new Map();
   for(const k of Object.keys(months)){if(!k.startsWith(y)||(upto&&k>upto))continue;for(const r of months[k].rows||[])if(isBel(r.sub)&&r.keluar){const key=AK(r.sub,r.rek);sd.set(key,(sd.get(key)||0)+r.keluar);if(k===upto)per.set(key,(per.get(key)||0)+r.keluar)}}
   return{per,sd}}
 function sisaInfo(sub,rek){const y=thn(),pg=paguMap(y).get(AK(sub,rek));if(pg==null)return null;const{sd}=realisasi(y,null);const pakai=sd.get(AK(sub,rek))||0;return{pagu:pg,pakai,sisa:pg-pakai}}
-function hintSisa(){const sub=$('#fSub').value,rek=$('#fRek').value,el=$('#sisaHint');if(!sub||!rek||!isBel(sub)){el.textContent='';return}
-  const i=sisaInfo(sub,rek);if(!i){el.innerHTML='Pagu belum diisi di tab Anggaran.';return}
+function hintSisa(){const sub=$('#fSub').value,rek=$('#fRek').value,pd=isPD(rek)&&!editId,el=pd?$('#sisaHint2'):$('#sisaHint');$('#sisaHint').hidden=true;$('#sisaHint2').hidden=true;if(!sub||!rek||!isBel(sub))return;el.hidden=false;el.classList.remove('over');
+  const i=sisaInfo(sub,rek);if(!i){el.innerHTML='Sisa anggaran: <span class="hint">pagu rekening ini belum diisi di tab Anggaran.</span>';return}
   const tambah=editId?0:(isPD(rek)?[...document.querySelectorAll('.pdv')].reduce((a,x)=>a+parseNum(x.value),0):parseNum($('#fKeluar').value));
-  const after=i.sisa-tambah;el.innerHTML=`Sisa anggaran ${thn()}: <b class="${i.sisa<0?'neg':''}">${esc(rp(i.sisa))}</b> dari pagu ${esc(rp(i.pagu))}`+(tambah?` · setelah transaksi ini <b class="${after<0?'neg':''}">${esc(rp(after))}</b>`:'')+(after<0?' <span class="neg">— melebihi pagu</span>':'')}
+  const after=i.sisa-tambah;el.innerHTML=`Sisa anggaran ${thn()}: <b class="${i.sisa<0?'neg':''}">${esc(rp(i.sisa))}</b> dari pagu ${esc(rp(i.pagu))}`+(tambah?` · setelah transaksi ini <b class="${after<0?'neg':''}">${esc(rp(after))}</b>`:'')+(after<0?' <span class="neg">— melebihi pagu</span>':'');el.classList.toggle('over',after<0)}
 function agRows(){const y=thn(),P=paguMap(y),{per,sd}=realisasi(y,cur),seen=new Set(),out=[];
   const add=(sub,rek)=>{const k=AK(sub,rek);if(seen.has(k))return;seen.add(k);out.push({sub:canon(sub),rek,k})};
   for(const s of master?.subs||[]){if(!isBel(s.nama)||canon(s.nama)!==s.nama)continue;for(const r of s.reks)add(s.nama,r)}
