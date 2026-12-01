@@ -1,5 +1,5 @@
 // Service worker: membuat aplikasi tetap terbuka tanpa internet.
-const VERSI = 'spj-bku-v7';
+const VERSI = 'spj-bku-v8';
 const INTI = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   // Halaman: ambil versi terbaru bila online, pakai cache bila offline.
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(VERSI).then(x => x.put('./index.html', c)); return res; })
+    e.respondWith(fetch(r.url, {cache: 'no-store'}).then(res => { const c = res.clone(); caches.open(VERSI).then(x => x.put('./index.html', c)); return res; })
       .catch(() => caches.match('./index.html')));
     return;
   }
