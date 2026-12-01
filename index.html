@@ -119,7 +119,7 @@ tr.ed td{outline:2px solid var(--g);outline-offset:-2px}
 .aghd{font-size:12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
 .agsub{margin-top:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
 .neg{color:var(--red)}
-.sisa{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--mist);font-size:14px;line-height:1.45}.sisa b{white-space:nowrap}.sisaNum{display:inline-block;background:#00a862;color:#fff;padding:2px 10px;border-radius:6px;font-size:17px;font-weight:700;letter-spacing:.01em}.sisaNum.minus{background:#d92d20}.sisa.over{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.sisa{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--mist);font-size:14px;line-height:1.45}.sisa b{white-space:nowrap}.sisaNum{display:inline-block;background:#3ee07f!important;color:#04230f!important;padding:3px 12px;border-radius:7px;font-size:18px;font-weight:800;box-shadow:0 0 0 2px #3ee07f55}.sisaNum.minus{background:#ff4d4d!important;color:#fff!important;box-shadow:0 0 0 2px #ff4d4d55}.sisa.over{background:color-mix(in srgb,var(--red) 12%,transparent)}
 @media(max-width:700px){.ag{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ag>:first-child{grid-column:1/-1}.aghd{display:none}.ag .r::before{content:attr(data-l);float:left;color:var(--mut);font-size:12px}}
 .pel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .pel input{min-height:36px;padding:5px 8px;font-size:14px}
@@ -164,7 +164,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.7;font-size:12px">Versi 1 Des 2026 · 10.45</div></div></div>
     <div class="mon"><label for="monSel" style="color:#fff">Periode</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
@@ -803,7 +803,7 @@ function sisaInfo(sub,rek){const y=thn(),pg=paguMap(y).get(AK(sub,rek));if(pg==n
 function hintSisa(){const sub=$('#fSub').value,rek=$('#fRek').value,pd=isPD(rek)&&!editId,el=pd?$('#sisaHint2'):$('#sisaHint');$('#sisaHint').hidden=true;$('#sisaHint2').hidden=true;if(!sub||!rek||!isBel(sub))return;el.hidden=false;el.classList.remove('over');
   const i=sisaInfo(sub,rek);if(!i){el.innerHTML='Sisa anggaran: <span class="hint">pagu rekening ini belum diisi di tab Anggaran.</span>';return}
   const tambah=editId?0:(isPD(rek)?[...document.querySelectorAll('.pdv')].reduce((a,x)=>a+parseNum(x.value),0):parseNum($('#fKeluar').value));
-  const after=i.sisa-tambah;el.innerHTML=`Sisa anggaran ${thn()}: <b class="sisaNum${i.sisa<0?' minus':''}">${esc(rp(i.sisa))}</b> dari pagu ${esc(rp(i.pagu))}`+(tambah?` · setelah transaksi ini <b class="${after<0?'neg':''}">${esc(rp(after))}</b>`:'')+(after<0?' <span class="neg">— melebihi pagu</span>':'');el.classList.toggle('over',after<0)}
+  const after=i.sisa-tambah;el.innerHTML=`Sisa anggaran ${thn()}: <b class="sisaNum${i.sisa<0?' minus':''}" style="background:${i.sisa<0?'#ff4d4d':'#3ee07f'};color:${i.sisa<0?'#fff':'#04230f'};padding:3px 12px;border-radius:7px;font-weight:800">${esc(rp(i.sisa))}</b> dari pagu ${esc(rp(i.pagu))}`+(tambah?` · setelah transaksi ini <b class="${after<0?'neg':''}">${esc(rp(after))}</b>`:'')+(after<0?' <span class="neg">— melebihi pagu</span>':'');el.classList.toggle('over',after<0)}
 function agRows(){const y=thn(),P=paguMap(y),{per,sd}=realisasi(y,cur),seen=new Set(),out=[];
   const add=(sub,rek)=>{const k=AK(sub,rek);if(seen.has(k))return;seen.add(k);out.push({sub:canon(sub),rek,k})};
   for(const s of master?.subs||[]){if(!isBel(s.nama)||canon(s.nama)!==s.nama)continue;for(const r of s.reks)add(s.nama,r)}
