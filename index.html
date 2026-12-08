@@ -41,7 +41,7 @@
    PICTURE: formulir input di atas, buku kas bergaris di bawahnya; saldo besar di pita hijau
    COLOUR and TYPE: putih, tinta #0b0b10, hijau #00a862 (pita #007a47), mist #eafaf2; Space Grotesk + Inter
    LAYOUT: pita saldo selebar layar, tab, lalu satu kolom kerja sampai 1240px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#25272b);--ink:light-dark(#0b0b10,#e8eaed);--mut:light-dark(#5a6168,#a5abb2);--line:light-dark(#e2e7e4,#3a3e44);--mist:light-dark(#eafaf2,#2f3237);--card:light-dark(#ffffff,#2b2e32);--g:#00a862;--band:light-dark(#007a47,#0b3a25);--red:light-dark(#c4320a,#ff8a65);--focus:light-dark(#0b0b10,#7ee2b0)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#25272b);--ink:light-dark(#0b0b10,#e8eaed);--mut:light-dark(#5a6168,#a5abb2);--line:light-dark(#e2e7e4,#3a3e44);--mist:light-dark(#eafaf2,#2f3237);--card:light-dark(#ffffff,#2b2e32);--g:#00a862;--band:light-dark(#1f2266,#1c1e4f);--band2:light-dark(#4b2c9c,#2b2065);--red:light-dark(#c4320a,#ff8a65);--focus:light-dark(#0b0b10,#7ee2b0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -49,7 +49,7 @@ h1,h2,h3,.num-big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
 .wrap{max-width:1240px;margin:0 auto}
 main .wrap,nav .wrap{max-width:1760px}header .wrap{max-width:1760px}
 .band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
-header{background:var(--band);color:#fff}
+header{background:linear-gradient(120deg,var(--band),var(--band2));color:#fff}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 .unit{font-size:13px;opacity:.85;margin-top:4px}
@@ -170,7 +170,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.25</div></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.26</div></div></div>
     <div class="mon"><label for="monSel" style="color:#fff">Periode</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
@@ -324,7 +324,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 </div></div>
 </main>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.25 (8 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.26 (8 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
