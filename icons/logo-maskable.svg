@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#007a47"/><g transform="translate(256 266) scale(0.78) translate(-256 -266)"><g>
-  <path d="M256 388 Q176 352 92 380 L92 396 Q176 370 256 404 Q336 370 420 396 L420 380 Q336 352 256 388 Z" fill="#00a862"/>
-  <path d="M96 158 Q180 128 248 162 V376 Q180 344 96 372 Z" fill="#ffffff"/>
-  <path d="M264 162 Q332 128 416 158 V372 Q332 344 264 376 Z" fill="#ffffff"/>
-  <g stroke="#007a47" stroke-width="15" stroke-linecap="round" fill="none">
-    <path d="M128 206 Q172 192 216 210"/>
-    <path d="M128 248 Q172 234 216 252"/>
-    <path d="M128 290 Q172 276 216 294"/>
-  </g>
-  <path d="M298 262 L332 298 L388 222" stroke="#00a862" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2266"/><stop offset="1" stop-color="#5a2ea6"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#g)"/>
+<g transform="translate(51.2 51.2) scale(0.8)">
+<path d="M140 84h232a16 16 0 0 1 16 16v320l-29-22-29 22-29-22-29 22-29-22-29 22-29-22-29 22V100a16 16 0 0 1 16-16z" fill="#fff"/>
+<text x="256" y="178" font-family="Inter" font-weight="900" font-size="78" text-anchor="middle" fill="#1f2266">SPJ</text>
+<g stroke="#d4d0ee" stroke-width="12" stroke-linecap="round"><line x1="172" y1="232" x2="340" y2="232"/><line x1="172" y1="276" x2="300" y2="276"/><line x1="172" y1="320" x2="260" y2="320"/></g>
+<circle cx="364" cy="352" r="78" fill="#ffb020" stroke="#fff" stroke-width="12"/>
+<path d="M326 352l26 26 50-52" fill="none" stroke="#1f2266" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+
+</g></svg>
