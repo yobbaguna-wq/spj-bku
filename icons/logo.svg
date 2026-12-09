@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2266"/><stop offset="1" stop-color="#5a2ea6"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3138"/><stop offset=".45" stop-color="#6e7782"/><stop offset=".55" stop-color="#7d8691"/><stop offset="1" stop-color="#30353c"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c1ca"/></linearGradient>
+<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e9ed"/></linearGradient></defs>
 <rect width="512" height="512" rx="112" fill="url(#g)"/>
-<path d="M140 84h232a16 16 0 0 1 16 16v320l-29-22-29 22-29-22-29 22-29-22-29 22-29-22-29 22V100a16 16 0 0 1 16-16z" fill="#fff"/>
-<text x="256" y="178" font-family="Inter" font-weight="900" font-size="78" text-anchor="middle" fill="#1f2266">SPJ</text>
-<g stroke="#d4d0ee" stroke-width="12" stroke-linecap="round"><line x1="172" y1="232" x2="340" y2="232"/><line x1="172" y1="276" x2="300" y2="276"/><line x1="172" y1="320" x2="260" y2="320"/></g>
-<circle cx="364" cy="352" r="78" fill="#ffb020" stroke="#fff" stroke-width="12"/>
-<path d="M326 352l26 26 50-52" fill="none" stroke="#1f2266" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M140 84h232a16 16 0 0 1 16 16v320l-29-22-29 22-29-22-29 22-29-22-29 22-29-22-29 22V100a16 16 0 0 1 16-16z" fill="url(#p)"/>
+<text x="256" y="178" font-family="Inter" font-weight="900" font-size="78" text-anchor="middle" fill="#2c3138">SPJ</text>
+<g stroke="#c7ccd2" stroke-width="12" stroke-linecap="round"><line x1="172" y1="232" x2="340" y2="232"/><line x1="172" y1="276" x2="300" y2="276"/><line x1="172" y1="320" x2="260" y2="320"/></g>
+<circle cx="364" cy="352" r="78" fill="#2c3138" stroke="url(#s)" stroke-width="12"/>
+<path d="M326 352l26 26 50-52" fill="none" stroke="url(#s)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

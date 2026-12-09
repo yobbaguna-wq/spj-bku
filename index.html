@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPJ BKU Bendahara</title>
-<meta name="theme-color" content="#007a47">
+<meta name="theme-color" content="#3a4048">
 <meta name="description" content="Aplikasi input BKU, laporan pajak dan BP 40 bendahara pengeluaran pembantu — bisa dipakai offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -38,10 +38,10 @@
 <style>
 /* VOICE: kerja bendahara — tenang, rapi, angka yang bisa dipertanggungjawabkan
    IDEA: Buku Kas Umum yang berjalan — setiap baris langsung menggerakkan saldo
-   PICTURE: formulir input di atas, buku kas bergaris di bawahnya; saldo besar di pita hijau
-   COLOUR and TYPE: putih, tinta #0b0b10, hijau #00a862 (pita #007a47), mist #eafaf2; Space Grotesk + Inter
+   PICTURE: formulir input di atas, buku kas bergaris di bawahnya; saldo besar di pita abu-abu metalik
+   COLOUR and TYPE: putih, tinta #0b0b10, abu-abu baja #4b5563 (pita metalik #2c3138–#6e7782), mist #eef0f3; Space Grotesk + Inter
    LAYOUT: pita saldo selebar layar, tab, lalu satu kolom kerja sampai 1240px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#25272b);--ink:light-dark(#0b0b10,#e8eaed);--mut:light-dark(#5a6168,#a5abb2);--line:light-dark(#e2e7e4,#3a3e44);--mist:light-dark(#eafaf2,#2f3237);--card:light-dark(#ffffff,#2b2e32);--g:#00a862;--band:light-dark(#007a47,#0b3a25);--red:light-dark(#c4320a,#ff8a65);--focus:light-dark(#0b0b10,#7ee2b0)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#25272b);--ink:light-dark(#0b0b10,#e8eaed);--mut:light-dark(#5a6168,#a5abb2);--line:light-dark(#e2e7e4,#3a3e44);--mist:light-dark(#eef0f3,#2f3237);--card:light-dark(#ffffff,#2b2e32);--g:light-dark(#4b5563,#b4bcc6);--gt:light-dark(#ffffff,#1b1d21);--band:light-dark(#3a4048,#2a2e34);--band2:light-dark(#6e7782,#454b53);--red:light-dark(#c4320a,#ff8a65);--focus:light-dark(#0b0b10,#d3d9e0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -49,7 +49,7 @@ h1,h2,h3,.num-big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
 .wrap{max-width:1240px;margin:0 auto}
 main .wrap,nav .wrap{max-width:1760px}header .wrap{max-width:1760px}
 .band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
-header{background:var(--band);color:#fff}
+header{background:linear-gradient(120deg,var(--band) 0%,var(--band2) 50%,var(--band) 100%);color:#fff}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 .unit{font-size:13px;opacity:.85;margin-top:4px}
@@ -79,7 +79,7 @@ input.n{text-align:right;font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .hint{font-size:13px;color:var(--mut);min-height:1.2em}
 .btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.btn.p{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 80%,#fff),var(--g));border-color:var(--g);color:var(--gt)}
 .btn.s{min-height:36px;padding:0 10px;font-size:14px}
 .btn.x{color:var(--red)}
 .btn.ai{border-color:var(--g);color:var(--g)}
@@ -121,7 +121,7 @@ tr.ed td{outline:2px solid var(--g);outline-offset:-2px}
 .aghd{font-size:12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
 .agsub{margin-top:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
 .neg{color:var(--red)}
-.sisa{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--mist);font-size:14px;line-height:1.45}.sisa b{white-space:nowrap}.sisaNum{display:inline-block;background:light-dark(rgba(0,168,98,.12),rgba(62,224,127,.16));color:light-dark(#006b3e,#5ff09a);border:1px solid light-dark(rgba(0,168,98,.35),rgba(62,224,127,.35));padding:0 7px;border-radius:5px;font-size:inherit;line-height:inherit;font-weight:700}.sisaNum.minus{background:light-dark(rgba(217,45,32,.10),rgba(255,90,90,.16));color:light-dark(#b42318,#ff8a80);border-color:light-dark(rgba(217,45,32,.35),rgba(255,90,90,.4))}.sisa.over{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.sisa{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--mist);font-size:14px;line-height:1.45}.sisa b{white-space:nowrap}.sisaNum{display:inline-block;background:light-dark(rgba(75,85,99,.10),rgba(200,208,218,.14));color:light-dark(#2c3138,#e2e7ee);border:1px solid light-dark(rgba(75,85,99,.35),rgba(200,208,218,.35));padding:0 7px;border-radius:5px;font-size:inherit;line-height:inherit;font-weight:700}.sisaNum.minus{background:light-dark(rgba(217,45,32,.10),rgba(255,90,90,.16));color:light-dark(#b42318,#ff8a80);border-color:light-dark(rgba(217,45,32,.35),rgba(255,90,90,.4))}.sisa.over{background:color-mix(in srgb,var(--red) 12%,transparent)}
 @media(max-width:700px){.ag{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ag>:first-child{grid-column:1/-1}.aghd{display:none}.ag .r::before{content:attr(data-l);float:left;color:var(--mut);font-size:12px}}
 .rr{font-size:13px;min-width:720px}.rr th,.rr td{white-space:nowrap}.rr td.nm{white-space:normal;min-width:260px;max-width:420px}
 .rr tr.sb td{background:var(--mist);font-weight:600}.rr tr.rk td.nm{padding-left:22px}.rr tr.gt td{font-weight:700;border-top:2px solid var(--ink)}
@@ -170,7 +170,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.27</div></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><h1>Buku Kas Umum &amp; SPJ</h1><div class="unit" id="unit">Memuat data…</div><div class="unit" style="opacity:.8;font-size:12px">Design by: yb_wiguna · Versi 1.28</div></div></div>
     <div class="mon"><label for="monSel" style="color:#fff">Periode</label><select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
@@ -324,7 +324,7 @@ td input{min-height:36px;padding:5px 8px;font-size:14px}
 </div></div>
 </main>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.27 (8 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">SPJ BKU Bendahara · Design by: <b>yb_wiguna</b> · Versi 1.28 (9 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
